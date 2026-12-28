@@ -16,6 +16,7 @@ import {
   Upload,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { SAMPLE_CHAPTERS } from "@/data/sample-data";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
   CATEGORY_LABELS,
@@ -79,6 +80,7 @@ export function AdminDashboardClient({
   const [busy, setBusy] = useState(false);
 
   // Upload Form State
+  const [uploadMode, setUploadMode] = useState<"single" | "bulk">("single");
   const [upTitle, setUpTitle] = useState("");
   const [upCategory, setUpCategory] = useState<MaterialCategory>("note");
   const [upClass, setUpClass] = useState<ClassLevel>(10);
@@ -91,6 +93,9 @@ export function AdminDashboardClient({
   const [upPaperType, setUpPaperType] = useState<PaperType>("sample");
   const [upLanguage, setUpLanguage] = useState<LanguageCode>("en");
   const [upFile, setUpFile] = useState<File | null>(null);
+  const [bulkItems, setBulkItems] = useState<
+    Array<{ file: File; title: string; chapterId: string }>
+  >([]);
 
   // Edit Material State
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
@@ -221,6 +226,151 @@ export function AdminDashboardClient({
       notify("ok", "PDF uploaded and published successfully!");
     } catch (err) {
       notify("err", err instanceof Error ? err.message : "Upload failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Bulk Upload multiple PDFs handler
+  const handleBulkUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase) return;
+    if (bulkItems.length === 0) {
+      notify("err", "Please select at least one PDF file.");
+      return;
+    }
+    if (!upSubjectId) {
+      notify("err", "Click 'Setup Class 9 & 10 Maths Chapters' above first.");
+      return;
+    }
+
+    setBusy(true);
+    setStatusMsg(null);
+    let uploadedCount = 0;
+
+    try {
+      const newlyAdded: Material[] = [];
+      for (const item of bulkItems) {
+        const safeName = item.file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const storagePath = `class-${upClass}/${upCategory}/${Date.now()}-${uploadedCount}-${safeName}`;
+
+        const { error: uploadErr } = await supabase.storage
+          .from("study-materials")
+          .upload(storagePath, item.file, {
+            contentType: "application/pdf",
+            upsert: false,
+          });
+        if (uploadErr) throw uploadErr;
+
+        const { data: urlData } = supabase.storage
+          .from("study-materials")
+          .getPublicUrl(storagePath);
+
+        const payload = {
+          title: item.title.trim() || item.file.name.replace(/\.pdf$/i, ""),
+          category: upCategory,
+          class_level: upClass,
+          subject_id: upSubjectId,
+          chapter_id: upCategory === "note" && item.chapterId ? item.chapterId : null,
+          year:
+            upCategory === "question_paper" || upCategory === "pyq"
+              ? Number(upYear) || null
+              : null,
+          paper_type: upCategory === "question_paper" ? upPaperType : null,
+          language: upLanguage,
+          file_path: storagePath,
+          file_url: urlData.publicUrl,
+          file_size: item.file.size,
+          is_sample: false,
+        };
+
+        const { data: inserted, error: insertErr } = await supabase
+          .from("materials")
+          .insert(payload)
+          .select("*")
+          .single();
+
+        if (insertErr) {
+          await supabase.storage.from("study-materials").remove([storagePath]);
+          throw insertErr;
+        }
+        newlyAdded.push(inserted as Material);
+        uploadedCount += 1;
+      }
+
+      setMaterials((prev) => [...newlyAdded.reverse(), ...prev]);
+      setBulkItems([]);
+      notify("ok", `Uploaded and published ${uploadedCount} PDF(s) successfully!`);
+    } catch (err) {
+      notify(
+        "err",
+        err instanceof Error
+          ? `${err.message} (${uploadedCount} uploaded before error)`
+          : "Bulk upload failed."
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // One-click setup for Class 9 & 10 Mathematics + all 28 chapters
+  const handleSetupMathsTaxonomy = async () => {
+    if (!supabase) return;
+    setBusy(true);
+    setStatusMsg(null);
+    try {
+      const updatedSubjects = [...subjects];
+      for (const cls of [9, 10] as ClassLevel[]) {
+        if (!updatedSubjects.some((s) => s.class_level === cls)) {
+          const { data, error } = await supabase
+            .from("subjects")
+            .insert({
+              name: "Mathematics",
+              class_level: cls,
+              slug: "mathematics",
+              sort_order: 1,
+            })
+            .select("*")
+            .single();
+          if (error) throw error;
+          updatedSubjects.push(data as Subject);
+        }
+      }
+      setSubjects(updatedSubjects);
+
+      const sub9 = updatedSubjects.find((s) => s.class_level === 9);
+      const sub10 = updatedSubjects.find((s) => s.class_level === 10);
+      const toInsert: Array<{ subject_id: string; name: string; chapter_number: number }> = [];
+
+      for (const ch of SAMPLE_CHAPTERS) {
+        const targetSubId = ch.subject_id === "sub-9-math" ? sub9?.id : sub10?.id;
+        if (!targetSubId) continue;
+        const exists = chapters.some(
+          (existing) =>
+            existing.subject_id === targetSubId &&
+            existing.chapter_number === ch.chapter_number
+        );
+        if (!exists) {
+          toInsert.push({
+            subject_id: targetSubId,
+            name: ch.name,
+            chapter_number: ch.chapter_number,
+          });
+        }
+      }
+
+      if (toInsert.length > 0) {
+        const { data: insertedCh, error: chErr } = await supabase
+          .from("chapters")
+          .insert(toInsert)
+          .select("*");
+        if (chErr) throw chErr;
+        setChapters((prev) => [...prev, ...((insertedCh ?? []) as Chapter[])]);
+      }
+
+      notify("ok", "Class 9 & 10 Mathematics and all chapters are ready!");
+    } catch (err) {
+      notify("err", err instanceof Error ? err.message : "Setup failed.");
     } finally {
       setBusy(false);
     }
@@ -540,27 +690,77 @@ export function AdminDashboardClient({
         })}
       </div>
 
+      {/* One-click Class 9 & 10 Maths Setup Banner if subjects/chapters are missing */}
+      {(subjects.length < 2 || chapters.length === 0) && (
+        <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-2xl border border-teal-500/30 bg-teal-500/10 p-4 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-sm font-semibold text-teal-300">
+              Quick Setup: Load Class 9 &amp; 10 Mathematics + All 28 Chapters
+            </p>
+            <p className="text-xs text-[var(--text-muted)]">
+              Adds Mathematics for both classes and all 14 Class 9 + 14 Class 10 chapters in one click.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={handleSetupMathsTaxonomy}
+            className="shrink-0 rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-500 disabled:opacity-50"
+          >
+            {busy ? "Setting up..." : "Setup Maths & Chapters"}
+          </button>
+        </div>
+      )}
+
       {/* TAB 1: UPLOAD PDF */}
       {tab === "upload" && (
         <form
-          onSubmit={handleUpload}
+          onSubmit={uploadMode === "single" ? handleUpload : handleBulkUpload}
           className="mt-6 space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
         >
-          <h2 className="text-base font-bold">Upload New Study PDF</h2>
-
-          <div>
-            <label className="block text-xs font-medium text-[var(--text-muted)]">
-              Title *
-            </label>
-            <input
-              type="text"
-              required
-              value={upTitle}
-              onChange={(e) => setUpTitle(e.target.value)}
-              placeholder="e.g. Ch 1 Chemical Reactions Handwritten Notes"
-              className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
-            />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold">Upload Study PDFs</h2>
+            <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-1">
+              <button
+                type="button"
+                onClick={() => setUploadMode("single")}
+                className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                  uploadMode === "single"
+                    ? "bg-teal-600 text-white"
+                    : "text-[var(--text-muted)]"
+                }`}
+              >
+                Single PDF
+              </button>
+              <button
+                type="button"
+                onClick={() => setUploadMode("bulk")}
+                className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                  uploadMode === "bulk"
+                    ? "bg-teal-600 text-white"
+                    : "text-[var(--text-muted)]"
+                }`}
+              >
+                Bulk Upload (Multiple)
+              </button>
+            </div>
           </div>
+
+          {uploadMode === "single" && (
+            <div>
+              <label className="block text-xs font-medium text-[var(--text-muted)]">
+                Title *
+              </label>
+              <input
+                type="text"
+                required
+                value={upTitle}
+                onChange={(e) => setUpTitle(e.target.value)}
+                placeholder="e.g. Ch 1 Real Numbers Handwritten Notes"
+                className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
+              />
+            </div>
+          )}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
@@ -682,25 +882,104 @@ export function AdminDashboardClient({
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-medium text-[var(--text-muted)]">
-              PDF File *
-            </label>
-            <input
-              type="file"
-              accept="application/pdf"
-              required
-              onChange={(e) => setUpFile(e.target.files?.[0] ?? null)}
-              className="mt-1 block w-full rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-primary)] p-3 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-teal-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
-            />
-          </div>
+          {uploadMode === "single" ? (
+            <div>
+              <label className="block text-xs font-medium text-[var(--text-muted)]">
+                PDF File *
+              </label>
+              <input
+                type="file"
+                accept="application/pdf"
+                required
+                onChange={(e) => setUpFile(e.target.files?.[0] ?? null)}
+                className="mt-1 block w-full rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-primary)] p-3 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-teal-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+              />
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-[var(--text-muted)]">
+                  Select Multiple PDF Files *
+                </label>
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  multiple
+                  onChange={(e) => {
+                    const files = Array.from(e.target.files ?? []);
+                    setBulkItems(
+                      files.map((f) => ({
+                        file: f,
+                        title: f.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " "),
+                        chapterId: "",
+                      }))
+                    );
+                  }}
+                  className="mt-1 block w-full rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-primary)] p-3 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-teal-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+                />
+              </div>
+
+              {bulkItems.length > 0 && (
+                <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-3">
+                  <p className="text-xs font-semibold text-teal-400">
+                    {bulkItems.length} PDF(s) ready to upload:
+                  </p>
+                  {bulkItems.map((item, idx) => (
+                    <div
+                      key={`${item.file.name}-${idx}`}
+                      className="grid grid-cols-1 gap-2 border-b border-[var(--border-subtle)] pb-2 last:border-b-0 last:pb-0 sm:grid-cols-2"
+                    >
+                      <input
+                        type="text"
+                        required
+                        value={item.title}
+                        onChange={(e) =>
+                          setBulkItems((prev) =>
+                            prev.map((row, i) =>
+                              i === idx ? { ...row, title: e.target.value } : row
+                            )
+                          )
+                        }
+                        placeholder="Title"
+                        className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs"
+                      />
+                      {upCategory === "note" && (
+                        <select
+                          value={item.chapterId}
+                          onChange={(e) =>
+                            setBulkItems((prev) =>
+                              prev.map((row, i) =>
+                                i === idx ? { ...row, chapterId: e.target.value } : row
+                              )
+                            )
+                          }
+                          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs"
+                        >
+                          <option value="">General / All Chapters</option>
+                          {upChapters.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              Ch {c.chapter_number}: {c.name}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           <button
             type="submit"
-            disabled={busy}
+            disabled={busy || (uploadMode === "bulk" && bulkItems.length === 0)}
             className="w-full rounded-xl bg-teal-600 py-3 text-sm font-semibold text-white hover:bg-teal-500 disabled:opacity-50 sm:w-auto sm:px-6"
           >
-            {busy ? "Uploading..." : "Upload & Publish PDF"}
+            {busy
+              ? "Uploading..."
+              : uploadMode === "single"
+              ? "Upload & Publish PDF"
+              : `Upload All (${bulkItems.length}) PDFs`}
           </button>
         </form>
       )}
