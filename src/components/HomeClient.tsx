@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
-  FileCheck2,
   GraduationCap,
   Map,
   Search,
@@ -168,38 +167,6 @@ export function HomeClient({ materials }: HomeClientProps) {
             </Link>
           </div>
         </div>
-      </section>
-
-      {/* Quick Category Pills */}
-      <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Link
-          href={`/notes?class=${activeClass}`}
-          className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs font-semibold hover:border-teal-500/50 hover:text-teal-400"
-        >
-          <BookOpen className="h-4 w-4 text-teal-400" />
-          Chapter Notes
-        </Link>
-        <Link
-          href={`/question-papers?class=${activeClass}`}
-          className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs font-semibold hover:border-teal-500/50 hover:text-teal-400"
-        >
-          <FileCheck2 className="h-4 w-4 text-teal-400" />
-          Question Papers
-        </Link>
-        <Link
-          href={`/pyqs?class=${activeClass}`}
-          className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs font-semibold hover:border-teal-500/50 hover:text-teal-400"
-        >
-          <GraduationCap className="h-4 w-4 text-teal-400" />
-          Board PYQs
-        </Link>
-        <Link
-          href={`/roadmaps?class=${activeClass}`}
-          className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs font-semibold hover:border-teal-500/50 hover:text-teal-400"
-        >
-          <Map className="h-4 w-4 text-teal-400" />
-          Study Roadmaps
-        </Link>
       </section>
 
       {/* Separate Class 9 & Class 10 Latest Uploads */}
