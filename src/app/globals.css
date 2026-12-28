@@ -1,26 +1,50 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --bg-primary: #071112;
+  --bg-surface: #0d1b1d;
+  --bg-elevated: #122426;
+  --border-subtle: #1d383b;
+  --text-primary: #edf7f7;
+  --text-muted: #98b4b6;
+  --accent: #14b8a6;
+  --accent-strong: #0f766e;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-primary: #f4fafa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #e8f4f3;
+  --border-subtle: #cce3e1;
+  --text-primary: #0b2224;
+  --text-muted: #47686b;
+  --accent: #0d9488;
+  --accent-strong: #0f766e;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+/* Native <dialog> scroll containment (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(3, 12, 13, 0.75);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
