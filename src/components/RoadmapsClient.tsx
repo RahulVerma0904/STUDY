@@ -13,7 +13,6 @@ interface RoadmapsClientProps {
 
 export function RoadmapsClient({
   steps,
-  usingSampleData,
 }: RoadmapsClientProps) {
   const [classLevel, setClassLevel] = useState<ClassLevel>(10);
 
@@ -41,11 +40,6 @@ export function RoadmapsClient({
             Follow a clear step-by-step Mathematics study plan for Class 9 and Class 10.
           </p>
         </div>
-        {usingSampleData && (
-          <span className="inline-flex w-fit items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-400">
-            Showing sample data
-          </span>
-        )}
       </div>
 
       {/* Class Selector */}

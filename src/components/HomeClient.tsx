@@ -25,7 +25,7 @@ interface HomeClientProps {
   usingSampleData: boolean;
 }
 
-export function HomeClient({ materials, usingSampleData }: HomeClientProps) {
+export function HomeClient({ materials }: HomeClientProps) {
   const [search, setSearch] = useState("");
   const [previewItem, setPreviewItem] = useState<Material | null>(null);
 
@@ -154,9 +154,7 @@ export function HomeClient({ materials, usingSampleData }: HomeClientProps) {
               {search.trim() ? "Search Results" : "Latest Uploads"}
             </h2>
             <p className="text-xs text-[var(--text-muted)]">
-              {usingSampleData
-                ? "Sample materials are shown below until you upload your own PDFs in /admin."
-                : "Recently added notes, question papers, and PYQs."}
+              Recently added Maths notes, question papers, and PYQs.
             </p>
           </div>
           <label className="relative w-full sm:w-72">
