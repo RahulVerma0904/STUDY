@@ -45,4 +45,22 @@ select id, 'Pair of Linear Equations in Two Variables', 3 from public.subjects w
 union all
 select id, 'Quadratic Equations', 4 from public.subjects where class_level = 10 and slug = 'mathematics'
 union all
-select id, 'Introduction to Trigonometry', 8 from public.subjects where class_level = 10 and slug = 'mathematics';
+select id, 'Arithmetic Progressions', 5 from public.subjects where class_level = 10 and slug = 'mathematics'
+union all
+select id, 'Triangles', 6 from public.subjects where class_level = 10 and slug = 'mathematics'
+union all
+select id, 'Coordinate Geometry', 7 from public.subjects where class_level = 10 and slug = 'mathematics'
+union all
+select id, 'Introduction to Trigonometry', 8 from public.subjects where class_level = 10 and slug = 'mathematics'
+union all
+select id, 'Some Applications of Trigonometry', 9 from public.subjects where class_level = 10 and slug = 'mathematics'
+union all
+select id, 'Circles', 10 from public.subjects where class_level = 10 and slug = 'mathematics'
+union all
+select id, 'Areas Related to Circles', 11 from public.subjects where class_level = 10 and slug = 'mathematics'
+union all
+select id, 'Surface Areas and Volumes', 12 from public.subjects where class_level = 10 and slug = 'mathematics'
+union all
+select id, 'Statistics', 13 from public.subjects where class_level = 10 and slug = 'mathematics'
+union all
+select id, 'Probability', 14 from public.subjects where class_level = 10 and slug = 'mathematics';
