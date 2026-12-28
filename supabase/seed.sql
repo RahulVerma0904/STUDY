@@ -6,18 +6,37 @@ insert into public.subjects (name, class_level, slug, sort_order) values
   ('Mathematics', 10, 'mathematics', 1)
 on conflict (class_level, slug) do nothing;
 
--- Starter Class 9 & 10 Mathematics chapters
+-- Starter Class 9 Mathematics chapters (Part 1 & Part 2)
 insert into public.chapters (subject_id, name, chapter_number)
-select id, 'Number Systems', 1 from public.subjects where class_level = 9 and slug = 'mathematics'
+select id, 'Orienting Yourself: The Use of Coordinates', 1 from public.subjects where class_level = 9 and slug = 'mathematics'
 union all
-select id, 'Polynomials', 2 from public.subjects where class_level = 9 and slug = 'mathematics'
+select id, 'Introduction to Linear Polynomials', 2 from public.subjects where class_level = 9 and slug = 'mathematics'
 union all
-select id, 'Coordinate Geometry', 3 from public.subjects where class_level = 9 and slug = 'mathematics'
+select id, 'The World of Numbers', 3 from public.subjects where class_level = 9 and slug = 'mathematics'
 union all
-select id, 'Linear Equations in Two Variables', 4 from public.subjects where class_level = 9 and slug = 'mathematics'
+select id, 'Exploring Algebraic Identities', 4 from public.subjects where class_level = 9 and slug = 'mathematics'
 union all
-select id, 'Triangles', 7 from public.subjects where class_level = 9 and slug = 'mathematics'
+select id, 'I''m Up and Down, and Round and Round', 5 from public.subjects where class_level = 9 and slug = 'mathematics'
 union all
+select id, 'Measuring Space: Perimeter and Area', 6 from public.subjects where class_level = 9 and slug = 'mathematics'
+union all
+select id, 'The Mathematics of Maybe: Introduction to Probability', 7 from public.subjects where class_level = 9 and slug = 'mathematics'
+union all
+select id, 'Predicting What Comes Next? Exploring Sequences and Progressions', 8 from public.subjects where class_level = 9 and slug = 'mathematics'
+union all
+select id, 'Propositions and their Converses', 9 from public.subjects where class_level = 9 and slug = 'mathematics'
+union all
+select id, 'How Quantities Combine: Understanding Data', 10 from public.subjects where class_level = 9 and slug = 'mathematics'
+union all
+select id, 'The World of Algorithms', 11 from public.subjects where class_level = 9 and slug = 'mathematics'
+union all
+select id, 'Quadrilaterals', 12 from public.subjects where class_level = 9 and slug = 'mathematics'
+union all
+select id, 'Two Variables, One Line', 13 from public.subjects where class_level = 9 and slug = 'mathematics'
+union all
+select id, 'Math of Space: Surface Area and Volume', 14 from public.subjects where class_level = 9 and slug = 'mathematics'
+union all
+-- Starter Class 10 Mathematics chapters
 select id, 'Real Numbers', 1 from public.subjects where class_level = 10 and slug = 'mathematics'
 union all
 select id, 'Polynomials', 2 from public.subjects where class_level = 10 and slug = 'mathematics'
