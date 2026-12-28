@@ -623,7 +623,7 @@ export function AdminDashboardClient({
     try {
       if (pendingDelete.type === "material") {
         const mat = pendingDelete.item;
-        if (mat.file_path && !mat.is_sample) {
+        if (mat.file_path && !mat.is_sample && mat.file_path !== "external-link") {
           await supabase.storage.from("study-materials").remove([mat.file_path]);
         }
         const { error } = await supabase.from("materials").delete().eq("id", mat.id);
@@ -759,14 +759,14 @@ export function AdminDashboardClient({
         </div>
       )}
 
-      {/* TAB 1: UPLOAD PDF */}
+      {/* TAB 1: UPLOAD */}
       {tab === "upload" && (
         <form
-          onSubmit={uploadMode === "single" ? handleUpload : handleBulkUpload}
+          onSubmit={uploadMode === "bulk" ? handleBulkUpload : handleUpload}
           className="mt-6 space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold">Upload Study PDFs</h2>
+            <h2 className="text-base font-bold">Upload Study Material</h2>
             <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-1">
               <button
                 type="button"
@@ -777,7 +777,7 @@ export function AdminDashboardClient({
                     : "text-[var(--text-muted)]"
                 }`}
               >
-                Single PDF
+                Single File
               </button>
               <button
                 type="button"
@@ -788,12 +788,23 @@ export function AdminDashboardClient({
                     : "text-[var(--text-muted)]"
                 }`}
               >
-                Bulk Upload (Multiple)
+                Bulk Upload
+              </button>
+              <button
+                type="button"
+                onClick={() => setUploadMode("link")}
+                className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                  uploadMode === "link"
+                    ? "bg-teal-600 text-white"
+                    : "text-[var(--text-muted)]"
+                }`}
+              >
+                External Link
               </button>
             </div>
           </div>
 
-          {uploadMode === "single" && (
+          {(uploadMode === "single" || uploadMode === "link") && (
             <div>
               <label className="block text-xs font-medium text-[var(--text-muted)]">
                 Title *
@@ -929,14 +940,28 @@ export function AdminDashboardClient({
             </div>
           </div>
 
-          {uploadMode === "single" ? (
+          {uploadMode === "link" ? (
             <div>
               <label className="block text-xs font-medium text-[var(--text-muted)]">
-                PDF File *
+                External PDF / Google Drive URL *
+              </label>
+              <input
+                type="url"
+                required
+                value={upExternalUrl}
+                onChange={(e) => setUpExternalUrl(e.target.value)}
+                placeholder="https://drive.google.com/..."
+                className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
+              />
+            </div>
+          ) : uploadMode === "single" ? (
+            <div>
+              <label className="block text-xs font-medium text-[var(--text-muted)]">
+                File (PDF, Image, Doc, or ZIP) *
               </label>
               <input
                 type="file"
-                accept="application/pdf"
+                accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.ppt,.pptx,.zip"
                 required
                 onChange={(e) => setUpFile(e.target.files?.[0] ?? null)}
                 className="mt-1 block w-full rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-primary)] p-3 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-teal-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
@@ -946,18 +971,18 @@ export function AdminDashboardClient({
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-medium text-[var(--text-muted)]">
-                  Select Multiple PDF Files *
+                  Select Multiple Files (PDF, Image, Doc, or ZIP) *
                 </label>
                 <input
                   type="file"
-                  accept="application/pdf"
+                  accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.ppt,.pptx,.zip"
                   multiple
                   onChange={(e) => {
                     const files = Array.from(e.target.files ?? []);
                     setBulkItems(
                       files.map((f) => ({
                         file: f,
-                        title: f.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " "),
+                        title: f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " "),
                         chapterId: "",
                       }))
                     );
@@ -1025,8 +1050,10 @@ export function AdminDashboardClient({
             {busy
               ? "Uploading..."
               : uploadMode === "single"
-              ? "Upload & Publish PDF"
-              : `Upload All (${bulkItems.length}) PDFs`}
+              ? "Upload & Publish File"
+              : uploadMode === "link"
+              ? "Publish External Link"
+              : `Upload All (${bulkItems.length}) Files`}
           </button>
         </form>
       )}
