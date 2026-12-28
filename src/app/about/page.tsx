@@ -1,4 +1,5 @@
-import { BookOpen, Mail, MessageCircle, Youtube } from "lucide-react";
+import { BookOpen, Mail, MessageCircle } from "lucide-react";
+import { YoutubeIcon } from "@/components/Icons";
 import { CHANNEL_HANDLE, CHANNEL_NAME, CHANNEL_URL } from "@/types/study";
 
 export default function AboutPage() {
@@ -25,7 +26,7 @@ export default function AboutPage() {
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-5">
             <h2 className="flex items-center gap-2 text-base font-bold">
-              <Youtube className="h-5 w-5 text-teal-400" />
+              <YoutubeIcon className="h-5 w-5 text-teal-400" />
               Watch &amp; Learn on YouTube
             </h2>
             <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">

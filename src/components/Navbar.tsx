@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { BookOpen, Menu, X, Youtube } from "lucide-react";
+import { BookOpen, Menu, X } from "lucide-react";
+import { YoutubeIcon } from "./Icons";
 import { ThemeToggle } from "./ThemeToggle";
 import { CHANNEL_URL } from "@/types/study";
 
@@ -65,7 +66,7 @@ export function Navbar() {
             rel="noopener noreferrer"
             className="hidden items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-teal-500 sm:inline-flex"
           >
-            <Youtube className="h-4 w-4" />
+            <YoutubeIcon className="h-4 w-4" />
             Subscribe
           </a>
           <ThemeToggle />
@@ -112,7 +113,7 @@ export function Navbar() {
               rel="noopener noreferrer"
               className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-teal-600 px-3 py-2.5 text-sm font-semibold text-white"
             >
-              <Youtube className="h-4 w-4" />
+              <YoutubeIcon className="h-4 w-4" />
               Subscribe on YouTube
             </a>
           </div>

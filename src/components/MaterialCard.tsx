@@ -7,7 +7,7 @@ import {
   PAPER_TYPE_LABELS,
   type Material,
 } from "@/types/study";
-import { formatBytes } from "@/lib/data";
+import { formatBytes } from "@/lib/format";
 
 interface MaterialCardProps {
   material: Material;

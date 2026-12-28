@@ -9,8 +9,8 @@ import {
   GraduationCap,
   Map,
   Search,
-  Youtube,
 } from "lucide-react";
+import { YoutubeIcon } from "./Icons";
 import {
   CHANNEL_HANDLE,
   CHANNEL_NAME,
@@ -65,7 +65,7 @@ export function HomeClient({ materials, usingSampleData }: HomeClientProps) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-950/40 transition hover:bg-teal-500"
             >
-              <Youtube className="h-4 w-4" />
+              <YoutubeIcon className="h-4 w-4" />
               Subscribe on YouTube
             </a>
             <Link
