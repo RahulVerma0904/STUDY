@@ -10,21 +10,19 @@ export default async function NotesPage({
   searchParams: Promise<{ class?: string }>;
 }) {
   const params = await searchParams;
-  const initialClass: ClassLevel | "all" =
-    params.class === "9" ? 9 : params.class === "10" ? 10 : "all";
+  const initialClass: ClassLevel = params.class === "10" ? 10 : 9;
 
-  const { materials, subjects, chapters, usingSampleData } = await getStudyHubData();
+  const { materials, subjects, chapters } = await getStudyHubData();
 
   return (
     <MaterialsBrowser
       title="Maths Notes"
-      subtitle="Download free chapter-wise Mathematics notes, formula sheets, and NCERT summaries for Class 9 and 10."
+      subtitle="Download free chapter-wise Mathematics notes, formula sheets, and NCERT summaries."
       category="note"
       materials={materials}
       subjects={subjects}
       chapters={chapters}
       initialClass={initialClass}
-      usingSampleData={usingSampleData}
     />
   );
 }

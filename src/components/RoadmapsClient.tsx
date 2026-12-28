@@ -8,13 +8,14 @@ import { PdfPreviewDialog } from "./PdfPreviewDialog";
 interface RoadmapsClientProps {
   subjects: Subject[];
   steps: RoadmapStep[];
-  usingSampleData: boolean;
+  initialClass?: ClassLevel;
 }
 
 export function RoadmapsClient({
   steps,
+  initialClass = 9,
 }: RoadmapsClientProps) {
-  const [classLevel, setClassLevel] = useState<ClassLevel>(10);
+  const [classLevel, setClassLevel] = useState<ClassLevel>(initialClass);
 
   const activeSteps = useMemo(
     () =>

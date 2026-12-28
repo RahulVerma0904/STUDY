@@ -15,6 +15,7 @@ import {
   CHANNEL_HANDLE,
   CHANNEL_NAME,
   CHANNEL_URL,
+  type ClassLevel,
   type Material,
 } from "@/types/study";
 import { MaterialCard } from "./MaterialCard";
@@ -22,21 +23,22 @@ import { PdfPreviewDialog } from "./PdfPreviewDialog";
 
 interface HomeClientProps {
   materials: Material[];
-  usingSampleData: boolean;
 }
 
 export function HomeClient({ materials }: HomeClientProps) {
   const [search, setSearch] = useState("");
+  const [activeClass, setActiveClass] = useState<ClassLevel>(9);
   const [previewItem, setPreviewItem] = useState<Material | null>(null);
 
   const displayedMaterials = useMemo(() => {
+    const classItems = materials.filter((m) => m.class_level === activeClass);
     const q = search.trim().toLowerCase();
-    if (!q) return materials.slice(0, 6);
-    return materials.filter((m) => {
-      const hay = `${m.title} ${m.subject_name ?? ""} ${m.chapter_name ?? ""} class ${m.class_level}`.toLowerCase();
+    if (!q) return classItems.slice(0, 6);
+    return classItems.filter((m) => {
+      const hay = `${m.title} ${m.chapter_name ?? ""} ${m.year ?? ""}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [materials, search]);
+  }, [materials, activeClass, search]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
@@ -79,66 +81,120 @@ export function HomeClient({ materials }: HomeClientProps) {
         </div>
       </section>
 
-      {/* Class 9 & Class 10 Cards */}
-      <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="Choose your class">
-        <Link
-          href="/notes?class=9"
-          className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition hover:border-teal-500/60"
-        >
+      {/* Separate Class 9 & Class 10 Sections */}
+      <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="Separate Class Sections">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
           <div className="flex items-center justify-between">
             <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500/15 text-teal-400">
               <BookOpen className="h-5 w-5" />
             </span>
-            <ArrowRight className="h-4 w-4 text-[var(--text-muted)] transition group-hover:translate-x-1 group-hover:text-teal-400" />
+            <span className="rounded-full bg-teal-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-teal-400">
+              Class 9 Section
+            </span>
           </div>
-          <h2 className="mt-4 text-lg font-bold text-[var(--text-primary)]">Class 9th Maths</h2>
+          <h2 className="mt-4 text-lg font-bold text-[var(--text-primary)]">
+            Class 9th Maths
+          </h2>
           <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-            Chapter-wise Maths notes, formula sheets, unit test papers, and roadmaps for Class 9.
+            All 14 Part 1 &amp; Part 2 chapters, unit test papers, PYQs, and Class 9 roadmap.
           </p>
-        </Link>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              href="/notes?class=9"
+              className="inline-flex items-center gap-1 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-500"
+            >
+              Notes <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link
+              href="/question-papers?class=9"
+              className="rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium hover:border-teal-400/50 hover:text-teal-400"
+            >
+              Papers
+            </Link>
+            <Link
+              href="/pyqs?class=9"
+              className="rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium hover:border-teal-400/50 hover:text-teal-400"
+            >
+              PYQs
+            </Link>
+            <Link
+              href="/roadmaps?class=9"
+              className="rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium hover:border-teal-400/50 hover:text-teal-400"
+            >
+              Roadmap
+            </Link>
+          </div>
+        </div>
 
-        <Link
-          href="/notes?class=10"
-          className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition hover:border-teal-500/60"
-        >
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
           <div className="flex items-center justify-between">
             <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500/15 text-teal-400">
               <GraduationCap className="h-5 w-5" />
             </span>
-            <ArrowRight className="h-4 w-4 text-[var(--text-muted)] transition group-hover:translate-x-1 group-hover:text-teal-400" />
+            <span className="rounded-full bg-teal-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-teal-400">
+              Class 10 Section
+            </span>
           </div>
-          <h2 className="mt-4 text-lg font-bold text-[var(--text-primary)]">Class 10th Maths</h2>
+          <h2 className="mt-4 text-lg font-bold text-[var(--text-primary)]">
+            Class 10th Maths
+          </h2>
           <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-            Board-focused Maths notes, previous year questions (PYQs), sample papers, and revision roadmaps.
+            All 14 Board chapters, sample papers, previous year questions, and Class 10 roadmap.
           </p>
-        </Link>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              href="/notes?class=10"
+              className="inline-flex items-center gap-1 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-500"
+            >
+              Notes <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link
+              href="/question-papers?class=10"
+              className="rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium hover:border-teal-400/50 hover:text-teal-400"
+            >
+              Papers
+            </Link>
+            <Link
+              href="/pyqs?class=10"
+              className="rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium hover:border-teal-400/50 hover:text-teal-400"
+            >
+              PYQs
+            </Link>
+            <Link
+              href="/roadmaps?class=10"
+              className="rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium hover:border-teal-400/50 hover:text-teal-400"
+            >
+              Roadmap
+            </Link>
+          </div>
+        </div>
       </section>
 
       {/* Quick Category Pills */}
       <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Link
-          href="/notes"
+          href={`/notes?class=${activeClass}`}
           className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs font-semibold hover:border-teal-500/50 hover:text-teal-400"
         >
           <BookOpen className="h-4 w-4 text-teal-400" />
           Chapter Notes
         </Link>
         <Link
-          href="/question-papers"
+          href={`/question-papers?class=${activeClass}`}
           className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs font-semibold hover:border-teal-500/50 hover:text-teal-400"
         >
           <FileCheck2 className="h-4 w-4 text-teal-400" />
           Question Papers
         </Link>
         <Link
-          href="/pyqs"
+          href={`/pyqs?class=${activeClass}`}
           className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs font-semibold hover:border-teal-500/50 hover:text-teal-400"
         >
           <GraduationCap className="h-4 w-4 text-teal-400" />
           Board PYQs
         </Link>
         <Link
-          href="/roadmaps"
+          href={`/roadmaps?class=${activeClass}`}
           className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs font-semibold hover:border-teal-500/50 hover:text-teal-400"
         >
           <Map className="h-4 w-4 text-teal-400" />
@@ -146,25 +202,39 @@ export function HomeClient({ materials }: HomeClientProps) {
         </Link>
       </section>
 
-      {/* Global Search + Latest Uploads */}
+      {/* Separate Class 9 & Class 10 Latest Uploads */}
       <section className="mt-10">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
+          <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-xl font-bold tracking-tight">
-              {search.trim() ? "Search Results" : "Latest Uploads"}
+              {search.trim() ? `Class ${activeClass} Search` : `Class ${activeClass} Latest Uploads`}
             </h2>
-            <p className="text-xs text-[var(--text-muted)]">
-              Recently added Maths notes, question papers, and PYQs.
-            </p>
+            <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
+              {([9, 10] as ClassLevel[]).map((cls) => (
+                <button
+                  key={cls}
+                  type="button"
+                  onClick={() => setActiveClass(cls)}
+                  className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                    activeClass === cls
+                      ? "bg-teal-600 text-white"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  Class {cls}
+                </button>
+              ))}
+            </div>
           </div>
+
           <label className="relative w-full sm:w-72">
-            <span className="sr-only">Search all study materials</span>
+            <span className="sr-only">Search Class {activeClass} Maths materials</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search notes, PYQs, class 10..."
+              placeholder={`Search Class ${activeClass} Maths...`}
               className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2 pl-9 pr-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-teal-500 focus:outline-none"
             />
           </label>
@@ -172,7 +242,9 @@ export function HomeClient({ materials }: HomeClientProps) {
 
         {displayedMaterials.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-[var(--border-subtle)] p-8 text-center text-sm text-[var(--text-muted)]">
-            No study materials matched &ldquo;{search}&rdquo;.
+            {search.trim()
+              ? `No Class ${activeClass} Maths materials matched "${search}".`
+              : `No Class ${activeClass} Maths materials uploaded yet.`}
           </div>
         ) : (
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

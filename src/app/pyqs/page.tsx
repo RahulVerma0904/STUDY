@@ -1,10 +1,17 @@
 import { getStudyHubData } from "@/lib/data";
 import { MaterialsBrowser } from "@/components/MaterialsBrowser";
+import type { ClassLevel } from "@/types/study";
 
 export const dynamic = "force-dynamic";
 
-export default async function PyqsPage() {
-  const { materials, subjects, chapters, usingSampleData } = await getStudyHubData();
+export default async function PyqsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ class?: string }>;
+}) {
+  const params = await searchParams;
+  const initialClass: ClassLevel = params.class === "10" ? 10 : 9;
+  const { materials, subjects, chapters } = await getStudyHubData();
 
   return (
     <MaterialsBrowser
@@ -14,7 +21,7 @@ export default async function PyqsPage() {
       materials={materials}
       subjects={subjects}
       chapters={chapters}
-      usingSampleData={usingSampleData}
+      initialClass={initialClass}
     />
   );
 }
