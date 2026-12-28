@@ -1,36 +1,46 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 
 type Theme = "dark" | "light";
 
+function subscribe(callback: () => void) {
+  const onStorage = (e: StorageEvent) => {
+    if (
+      e.key === "studysetu-theme" &&
+      (e.newValue === "light" || e.newValue === "dark")
+    ) {
+      document.documentElement.setAttribute("data-theme", e.newValue);
+      document
+        .querySelector('meta[name="color-scheme"]')
+        ?.setAttribute("content", e.newValue);
+      callback();
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener("studysetu-theme-change", callback);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("studysetu-theme-change", callback);
+  };
+}
+
+function getSnapshot(): Theme {
+  return document.documentElement.getAttribute("data-theme") === "light"
+    ? "light"
+    : "dark";
+}
+
+function getServerSnapshot(): Theme {
+  return "dark";
+}
+
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>("dark");
-
-  useEffect(() => {
-    const current =
-      document.documentElement.getAttribute("data-theme") === "light"
-        ? "light"
-        : "dark";
-    setTheme(current);
-
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === "studysetu-theme" && (e.newValue === "light" || e.newValue === "dark")) {
-        setTheme(e.newValue);
-        document.documentElement.setAttribute("data-theme", e.newValue);
-        document
-          .querySelector('meta[name="color-scheme"]')
-          ?.setAttribute("content", e.newValue);
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
+  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const toggleTheme = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
-    setTheme(next);
     document.documentElement.setAttribute("data-theme", next);
     document
       .querySelector('meta[name="color-scheme"]')
@@ -40,6 +50,7 @@ export function ThemeToggle() {
     } catch {
       // Ignore storage errors in restricted browsing modes
     }
+    window.dispatchEvent(new Event("studysetu-theme-change"));
   };
 
   return (
