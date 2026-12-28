@@ -80,8 +80,9 @@ export function AdminDashboardClient({
   const [busy, setBusy] = useState(false);
 
   // Upload Form State
-  const [uploadMode, setUploadMode] = useState<"single" | "bulk">("single");
+  const [uploadMode, setUploadMode] = useState<"single" | "bulk" | "link">("single");
   const [upTitle, setUpTitle] = useState("");
+  const [upExternalUrl, setUpExternalUrl] = useState("");
   const [upCategory, setUpCategory] = useState<MaterialCategory>("note");
   const [upClass, setUpClass] = useState<ClassLevel>(10);
   const upSubjectId = useMemo(
@@ -161,12 +162,58 @@ export function AdminDashboardClient({
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase) return;
+    if (uploadMode === "link") {
+      if (!upExternalUrl.trim()) {
+        notify("err", "Please enter a valid PDF or Google Drive link.");
+        return;
+      }
+      if (!upSubjectId) {
+        notify("err", "Click 'Setup Maths & Chapters' above first.");
+        return;
+      }
+      setBusy(true);
+      setStatusMsg(null);
+      try {
+        const { data: inserted, error: insertErr } = await supabase
+          .from("materials")
+          .insert({
+            title: upTitle.trim(),
+            category: upCategory,
+            class_level: upClass,
+            subject_id: upSubjectId,
+            chapter_id: upCategory === "note" && upChapterId ? upChapterId : null,
+            year:
+              upCategory === "question_paper" || upCategory === "pyq"
+                ? Number(upYear) || null
+                : null,
+            paper_type: upCategory === "question_paper" ? upPaperType : null,
+            language: upLanguage,
+            file_path: "external-link",
+            file_url: upExternalUrl.trim(),
+            file_size: null,
+            is_sample: false,
+          })
+          .select("*")
+          .single();
+        if (insertErr) throw insertErr;
+        setMaterials((prev) => [inserted as Material, ...prev]);
+        setUpTitle("");
+        setUpExternalUrl("");
+        notify("ok", "Study link published successfully!");
+      } catch (err) {
+        notify("err", err instanceof Error ? err.message : "Failed to save link.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+
     if (!upFile) {
-      notify("err", "Please choose a PDF file to upload.");
+      notify("err", "Please choose a file to upload.");
       return;
     }
     if (!upSubjectId) {
-      notify("err", "Please select or create a subject first.");
+      notify("err", "Click 'Setup Maths & Chapters' above first.");
       return;
     }
 
@@ -180,7 +227,7 @@ export function AdminDashboardClient({
       const { error: uploadErr } = await supabase.storage
         .from("study-materials")
         .upload(storagePath, upFile, {
-          contentType: "application/pdf",
+          contentType: upFile.type || "application/octet-stream",
           upsert: false,
         });
 
@@ -257,7 +304,7 @@ export function AdminDashboardClient({
         const { error: uploadErr } = await supabase.storage
           .from("study-materials")
           .upload(storagePath, item.file, {
-            contentType: "application/pdf",
+            contentType: item.file.type || "application/octet-stream",
             upsert: false,
           });
         if (uploadErr) throw uploadErr;
