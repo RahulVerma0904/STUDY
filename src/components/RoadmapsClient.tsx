@@ -12,36 +12,17 @@ interface RoadmapsClientProps {
 }
 
 export function RoadmapsClient({
-  subjects,
   steps,
   usingSampleData,
 }: RoadmapsClientProps) {
   const [classLevel, setClassLevel] = useState<ClassLevel>(10);
 
-  const classSubjects = useMemo(
-    () => subjects.filter((s) => s.class_level === classLevel),
-    [subjects, classLevel]
-  );
-
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string>(
-    () =>
-      subjects.find((s) => s.class_level === 10 && s.slug === "science")?.id ||
-      subjects.find((s) => s.class_level === 10)?.id ||
-      ""
-  );
-
-  const activeSubjectId = classSubjects.some((s) => s.id === selectedSubjectId)
-    ? selectedSubjectId
-    : classSubjects[0]?.id ?? "";
-
   const activeSteps = useMemo(
     () =>
       steps
-        .filter(
-          (st) => st.class_level === classLevel && st.subject_id === activeSubjectId
-        )
+        .filter((st) => st.class_level === classLevel)
         .sort((a, b) => a.step_order - b.step_order),
-    [steps, classLevel, activeSubjectId]
+    [steps, classLevel]
   );
 
   const [previewNote, setPreviewNote] = useState<{
@@ -54,10 +35,10 @@ export function RoadmapsClient({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Study Roadmaps
+            Maths Study Roadmaps
           </h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Follow a clear step-by-step study plan by class and subject.
+            Follow a clear step-by-step Mathematics study plan for Class 9 and Class 10.
           </p>
         </div>
         {usingSampleData && (
@@ -67,51 +48,37 @@ export function RoadmapsClient({
         )}
       </div>
 
-      {/* Class & Subject Selector */}
-      <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:flex-row sm:items-center">
+      {/* Class Selector */}
+      <div className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+        <span className="text-sm font-semibold text-[var(--text-primary)]">
+          Select Class:
+        </span>
         <div className="flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-1">
           {([9, 10] as ClassLevel[]).map((cls) => (
             <button
               key={cls}
               type="button"
-              onClick={() => {
-                setClassLevel(cls);
-                const first = subjects.find((s) => s.class_level === cls);
-                if (first) setSelectedSubjectId(first.id);
-              }}
-              className={`flex-1 rounded-lg px-4 py-1.5 text-sm font-semibold transition sm:flex-none ${
+              onClick={() => setClassLevel(cls)}
+              className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition ${
                 classLevel === cls
                   ? "bg-teal-600 text-white"
                   : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
-              Class {cls}
+              Class {cls} Maths
             </button>
           ))}
         </div>
-
-        <select
-          aria-label="Select Subject"
-          value={activeSubjectId}
-          onChange={(e) => setSelectedSubjectId(e.target.value)}
-          className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-teal-500 focus:outline-none"
-        >
-          {classSubjects.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
       </div>
 
       {/* Timeline */}
       {activeSteps.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 p-10 text-center">
           <p className="text-sm font-medium">
-            No roadmap steps added for this subject yet.
+            No roadmap steps added for Class {classLevel} Maths yet.
           </p>
           <p className="mt-1 text-xs text-[var(--text-muted)]">
-            Check back soon or pick another subject above.
+            Check back soon or switch class above.
           </p>
         </div>
       ) : (

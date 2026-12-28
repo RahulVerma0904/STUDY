@@ -17,8 +17,8 @@ export default async function NotesPage({
 
   return (
     <MaterialsBrowser
-      title="Chapter-Wise Notes"
-      subtitle="Download free revision notes, formula sheets, and NCERT summaries for Class 9 and 10."
+      title="Maths Notes"
+      subtitle="Download free chapter-wise Mathematics notes, formula sheets, and NCERT summaries for Class 9 and 10."
       category="note"
       materials={materials}
       subjects={subjects}

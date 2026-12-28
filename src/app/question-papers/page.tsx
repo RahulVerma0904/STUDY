@@ -8,8 +8,8 @@ export default async function QuestionPapersPage() {
 
   return (
     <MaterialsBrowser
-      title="Question Papers"
-      subtitle="Practice with sample papers, unit tests, half-yearly, and annual exam papers."
+      title="Maths Question Papers"
+      subtitle="Practice with Maths sample papers, unit tests, half-yearly, and annual exam papers."
       category="question_paper"
       materials={materials}
       subjects={subjects}

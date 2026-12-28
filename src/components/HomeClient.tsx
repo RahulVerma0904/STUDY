@@ -46,16 +46,16 @@ export function HomeClient({ materials, usingSampleData }: HomeClientProps) {
           <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-xs font-semibold text-teal-400">
             <span>{CHANNEL_HANDLE}</span>
             <span>•</span>
-            <span>100% Free Study Hub</span>
+            <span>Free Class 9 &amp; 10 Maths</span>
           </div>
 
           <h1 className="mt-4 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
             {CHANNEL_NAME}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
-            Your one-stop study bridge for Class 9 and Class 10. Find chapter-wise
-            handwritten notes, sample &amp; school question papers, board PYQs, and
-            step-by-step study roadmaps — free, fast, and no login needed.
+            Your dedicated Mathematics study hub for Class 9 and Class 10. Download
+            chapter-wise Maths notes, formula sheets, sample &amp; school question
+            papers, board PYQs, and step-by-step Maths roadmaps — 100% free.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -91,9 +91,9 @@ export function HomeClient({ materials, usingSampleData }: HomeClientProps) {
             </span>
             <ArrowRight className="h-4 w-4 text-[var(--text-muted)] transition group-hover:translate-x-1 group-hover:text-teal-400" />
           </div>
-          <h2 className="mt-4 text-lg font-bold text-[var(--text-primary)]">Class 9th Hub</h2>
+          <h2 className="mt-4 text-lg font-bold text-[var(--text-primary)]">Class 9th Maths</h2>
           <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-            Foundation notes, unit test &amp; annual question papers, and subject roadmaps for Class 9.
+            Chapter-wise Maths notes, formula sheets, unit test papers, and roadmaps for Class 9.
           </p>
         </Link>
 
@@ -107,9 +107,9 @@ export function HomeClient({ materials, usingSampleData }: HomeClientProps) {
             </span>
             <ArrowRight className="h-4 w-4 text-[var(--text-muted)] transition group-hover:translate-x-1 group-hover:text-teal-400" />
           </div>
-          <h2 className="mt-4 text-lg font-bold text-[var(--text-primary)]">Class 10th Board Hub</h2>
+          <h2 className="mt-4 text-lg font-bold text-[var(--text-primary)]">Class 10th Maths</h2>
           <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-            Board-focused notes, previous year questions (PYQs), sample papers, and revision roadmaps.
+            Board-focused Maths notes, previous year questions (PYQs), sample papers, and revision roadmaps.
           </p>
         </Link>
       </section>

@@ -12,15 +12,15 @@ export default function AboutPage() {
         </div>
 
         <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
-          Built to make Class 9 &amp; 10 preparation simple and free.
+          Built to make Class 9 &amp; 10 Maths simple and free.
         </h1>
 
         <p className="mt-4 text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
-          Welcome to the official study hub of{" "}
+          Welcome to the official Mathematics study hub of{" "}
           <strong className="text-[var(--text-primary)]">{CHANNEL_NAME}</strong> (
-          {CHANNEL_HANDLE}). Everything here — chapter-wise notes, sample papers,
-          unit tests, PYQs, and subject roadmaps — is completely free for students,
-          with no sign-up or paywall.
+          {CHANNEL_HANDLE}). Everything here — chapter-wise Maths notes, formula
+          sheets, sample papers, unit tests, PYQs, and Maths roadmaps — is
+          completely free for students, with no sign-up or paywall.
         </p>
 
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -4,9 +4,9 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "StudySetu - 9th & 10th | Free Notes, PYQs & Study Roadmaps",
+  title: "StudySetu - 9th & 10th Maths | Free Notes, PYQs & Roadmaps",
   description:
-    "Free study hub for Class 9 and Class 10 students by @StudySetuClass9-10. Download chapter-wise notes, question papers, PYQs, and step-by-step study roadmaps.",
+    "Free Mathematics study hub for Class 9 and Class 10 students by @StudySetuClass9-10. Download chapter-wise Maths notes, question papers, PYQs, and study roadmaps.",
 };
 
 const THEME_INIT_SCRIPT = `

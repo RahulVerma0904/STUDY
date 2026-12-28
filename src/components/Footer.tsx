@@ -11,7 +11,7 @@ export function Footer() {
             <span className="font-normal text-teal-400">({CHANNEL_HANDLE})</span>
           </p>
           <p className="mt-1 text-xs text-[var(--text-muted)]">
-            Free NCERT &amp; Board study material for Class 9 and Class 10 students.
+            Free Mathematics study material for Class 9 and Class 10 students.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--text-muted)]">
