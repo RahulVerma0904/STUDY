@@ -51,7 +51,7 @@ export function MaterialCard({ material, onPreview }: MaterialCardProps) {
               {material.title}
             </h3>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
-              {material.subject_name || "Subject"}
+              Mathematics
               {material.chapter_name ? ` • ${material.chapter_name}` : ""}
               {` • ${LANGUAGE_LABELS[material.language]}`}
               {` • ${formatBytes(material.file_size)}`}

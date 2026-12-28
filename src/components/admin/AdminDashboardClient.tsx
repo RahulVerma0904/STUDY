@@ -82,8 +82,9 @@ export function AdminDashboardClient({
   const [upTitle, setUpTitle] = useState("");
   const [upCategory, setUpCategory] = useState<MaterialCategory>("note");
   const [upClass, setUpClass] = useState<ClassLevel>(10);
-  const [upSubjectId, setUpSubjectId] = useState<string>(
-    initialSubjects.find((s) => s.class_level === 10)?.id ?? ""
+  const upSubjectId = useMemo(
+    () => subjects.find((s) => s.class_level === upClass)?.id ?? "",
+    [subjects, upClass]
   );
   const [upChapterId, setUpChapterId] = useState<string>("");
   const [upYear, setUpYear] = useState<string>(String(new Date().getFullYear()));
@@ -97,8 +98,9 @@ export function AdminDashboardClient({
 
   // Roadmap State
   const [rmClass, setRmClass] = useState<ClassLevel>(10);
-  const [rmSubjectId, setRmSubjectId] = useState<string>(
-    initialSubjects.find((s) => s.class_level === 10)?.id ?? ""
+  const rmSubjectId = useMemo(
+    () => subjects.find((s) => s.class_level === rmClass)?.id ?? "",
+    [subjects, rmClass]
   );
   const [rmTitle, setRmTitle] = useState("");
   const [rmDesc, setRmDesc] = useState("");
@@ -130,19 +132,11 @@ export function AdminDashboardClient({
     router.refresh();
   };
 
-  const upSubjects = useMemo(
-    () => subjects.filter((s) => s.class_level === upClass),
-    [subjects, upClass]
-  );
   const upChapters = useMemo(
     () => chapters.filter((c) => c.subject_id === upSubjectId),
     [chapters, upSubjectId]
   );
 
-  const rmSubjects = useMemo(
-    () => subjects.filter((s) => s.class_level === rmClass),
-    [subjects, rmClass]
-  );
   const rmSteps = useMemo(
     () =>
       roadmaps
@@ -595,40 +589,22 @@ export function AdminDashboardClient({
                 onChange={(e) => {
                   const cls = Number(e.target.value) as ClassLevel;
                   setUpClass(cls);
-                  const first = subjects.find((s) => s.class_level === cls);
-                  setUpSubjectId(first?.id ?? "");
                   setUpChapterId("");
                 }}
                 className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2.5 text-sm"
               >
-                <option value={9}>Class 9</option>
-                <option value={10}>Class 10</option>
+                <option value={9}>Class 9 Maths</option>
+                <option value={10}>Class 10 Maths</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)]">
-                Subject *
-              </label>
-              <select
-                value={upSubjectId}
-                required
-                onChange={(e) => {
-                  setUpSubjectId(e.target.value);
-                  setUpChapterId("");
-                }}
-                className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2.5 text-sm"
-              >
-                {upSubjects.length === 0 ? (
-                  <option value="">No subjects yet — add in Subjects tab</option>
-                ) : (
-                  upSubjects.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))
-                )}
-              </select>
+              <span className="block text-xs font-medium text-[var(--text-muted)]">
+                Subject
+              </span>
+              <div className="mt-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5 text-sm font-medium text-teal-400">
+                {upSubjectId ? "Mathematics" : "Add Mathematics in Subjects tab"}
+              </div>
             </div>
           </div>
 
@@ -867,30 +843,15 @@ export function AdminDashboardClient({
       {/* TAB 3: ROADMAPS */}
       {tab === "roadmaps" && (
         <div className="mt-6 space-y-5">
-          <div className="flex flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:flex-row">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+            <span className="text-sm font-semibold">Roadmap Class</span>
             <select
               value={rmClass}
-              onChange={(e) => {
-                const cls = Number(e.target.value) as ClassLevel;
-                setRmClass(cls);
-                const first = subjects.find((s) => s.class_level === cls);
-                setRmSubjectId(first?.id ?? "");
-              }}
+              onChange={(e) => setRmClass(Number(e.target.value) as ClassLevel)}
               className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-sm"
             >
-              <option value={9}>Class 9</option>
-              <option value={10}>Class 10</option>
-            </select>
-            <select
-              value={rmSubjectId}
-              onChange={(e) => setRmSubjectId(e.target.value)}
-              className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-sm"
-            >
-              {rmSubjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
+              <option value={9}>Class 9 Maths</option>
+              <option value={10}>Class 10 Maths</option>
             </select>
           </div>
 
