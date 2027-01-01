@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
+  ExternalLink,
   GraduationCap,
   Map,
   Search,
@@ -232,6 +233,70 @@ export function HomeClient({ materials }: HomeClientProps) {
         fileUrl={previewItem?.file_url ?? ""}
         onClose={() => setPreviewItem(null)}
       />
+
+      {/* Direct Links */}
+      <section className="mt-12" aria-label="Direct Links">
+        <div>
+          <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
+            Direct Links
+          </h2>
+          <p className="mt-1 text-xs text-[var(--text-muted)] sm:text-sm">
+            Official NCERT and CBSE portals plus helpful study links.
+          </p>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            {
+              badge: "Official NCERT",
+              title: "NCERT Textbooks (Class IX Maths)",
+              description: "Official NCERT textbook portal for Ganita Manjari.",
+              href: "https://ncert.nic.in/textbook.php",
+            },
+            {
+              badge: "Official NCERT",
+              title: "NCERT Textbooks (Class X Maths)",
+              description: "Official NCERT textbook portal for Class X Mathematics.",
+              href: "https://ncert.nic.in/textbook.php",
+            },
+            {
+              badge: "Official CBSE",
+              title: "CBSE Class 10 Sample Papers (2026–27)",
+              description:
+                "Official Class X sample question papers & marking schemes for Maths.",
+              href: "https://cbseacademic.nic.in/samplequestionpaper.html",
+            },
+          ].map((link) => (
+            <article
+              key={link.title}
+              className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition hover:border-teal-500/45"
+            >
+              <div>
+                <span className="inline-block rounded-full bg-[var(--bg-elevated)] px-3 py-1 text-[11px] font-semibold text-[var(--text-muted)]">
+                  {link.badge}
+                </span>
+                <h3 className="mt-3 text-base font-bold leading-snug text-[var(--text-primary)]">
+                  {link.title}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+                  {link.description}
+                </p>
+              </div>
+              <div className="mt-5">
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-500"
+                >
+                  Open link
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
