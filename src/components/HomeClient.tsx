@@ -263,8 +263,9 @@ export function HomeClient({ materials }: HomeClientProps) {
               badge: "Official CBSE",
               title: "CBSE Class 10 Sample Papers (2026–27)",
               description:
-                "Official Class X sample question papers & marking schemes for Maths.",
-              href: "https://cbseacademic.nic.in/samplequestionpaper.html",
+                "Official Class X sample question papers & marking schemes for English, Hindi, Science, Social Science & Maths.",
+              href: "/cbse-sample-papers",
+              internal: true,
             },
           ].map((link) => (
             <article
@@ -283,15 +284,25 @@ export function HomeClient({ materials }: HomeClientProps) {
                 </p>
               </div>
               <div className="mt-5">
-                <a
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-500"
-                >
-                  Open link
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
+                {"internal" in link && link.internal ? (
+                  <Link
+                    href={link.href}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-500"
+                  >
+                    Open link
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                ) : (
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-500"
+                  >
+                    Open link
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
               </div>
             </article>
           ))}
